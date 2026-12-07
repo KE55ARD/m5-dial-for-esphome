@@ -87,7 +87,7 @@ namespace esphome
                 }
 
                 void setBackgroundColor(uint16_t color){
-                    this->backgroundColor = backgroundColor;
+                    this->backgroundColor = color;
                 }
 
                 uint16_t getBackgroundColor(){
