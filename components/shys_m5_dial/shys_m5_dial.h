@@ -23,6 +23,8 @@ namespace esphome
 {
   namespace shys_m5_dial
   {
+    class ScreensaverClock;
+
     class ShysM5Dial : public Component, public esphome::api::CustomAPIDevice
     {
     protected:
@@ -60,7 +62,10 @@ namespace esphome
       M5DialTouch* m5DialTouch = new M5DialTouch();
       M5DialEEPROM* m5DialEEPROM = new M5DialEEPROM();
 
-      esphome::time::RealTimeClock* local_time;
+      esphome::time::RealTimeClock* local_time = nullptr;
+      // Clock screensaver, when selected. Kept so setTimeComponent can hand it
+      // the time source after setScreensaver has already run.
+      ScreensaverClock* clockSaver = nullptr;
 
       bool startsWith(const char *pre, const char *str){
           return strncmp(pre, str, strlen(pre)) == 0;
@@ -203,20 +208,8 @@ namespace esphome
         m5DialDisplay->setRotation(value);
       }
 
-      void setScreensaver(std::string value){
-        ESP_LOGI("DEVICE", "setScreensaver %s", value.c_str());
-
-        if(strcmp(value.c_str(), "clock") == 0){
-          m5DialDisplay->setScreensaver(new ScreensaverClock());
-        } else {
-          m5DialDisplay->setScreensaver(nullptr);
-        }
-      }
-
-
-      void setTimeComponent(esphome::time::RealTimeClock *clock) {
-        this->local_time = clock;
-      }
+      void setScreensaver(std::string value);
+      void setTimeComponent(esphome::time::RealTimeClock *clock);
 
 
      /**
