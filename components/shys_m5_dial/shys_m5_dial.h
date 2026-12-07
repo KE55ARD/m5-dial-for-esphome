@@ -87,6 +87,7 @@ namespace esphome
 
       void refreshDisplay(bool forceRefresh){
         if(forceRefresh || isDisplayRefreshNeeded()){
+            m5DialDisplay->setBackgroundColor(devices[currentDevice]->getBackgroundColor());
             devices[currentDevice]->refreshDisplay(*m5DialDisplay, lastDisplayDevice != currentDevice);
 
             lastDisplayDevice  = currentDevice;
@@ -114,8 +115,11 @@ namespace esphome
      /**
       * 
       */
-      void addDevice(HaDevice* device){
+      void addDevice(HaDevice* device, int backgroundColor = -1){
         if (device != nullptr) {
+          if (backgroundColor >= 0) {
+            device->setBackgroundColor(static_cast<uint16_t>(backgroundColor));
+          }
           if(this->deviceAnzahl >= MAX_DEVICE_COUNT-1){
             ESP_LOGE("DEVICE", "EXCEED DEVICE COUNT MAXIMUM: %s can not be added!", device->getName().c_str());
             return;
@@ -215,82 +219,82 @@ namespace esphome
      /**
       * 
       */
-      void addLight(const std::string& entity_id, const std::string& name, const std::string& modes){
+      void addLight(const std::string& entity_id, const std::string& name, const std::string& modes, int backgroundColor = -1){
         HaDeviceLight* light = new HaDeviceLight(entity_id, name, modes);
-        addDevice(light);
+        addDevice(light, backgroundColor);
       }
 
 
      /**
       * 
       */
-      void addClimate(const std::string& entity_id, const std::string& name, const std::string& modes){
+      void addClimate(const std::string& entity_id, const std::string& name, const std::string& modes, int backgroundColor = -1){
         HaDeviceClimate* climate = new HaDeviceClimate(entity_id, name, modes);
-        addDevice(climate);
+        addDevice(climate, backgroundColor);
       }
 
 
      /**
       * 
       */
-      void addCover(const std::string& entity_id, const std::string& name, const std::string& modes){
+      void addCover(const std::string& entity_id, const std::string& name, const std::string& modes, int backgroundColor = -1){
         HaDeviceCover* climate = new HaDeviceCover(entity_id, name, modes);
-        addDevice(climate);
+        addDevice(climate, backgroundColor);
       }
 
 
      /**
       * 
       */
-      void addSwitch(const std::string& entity_id, const std::string& name, const std::string& modes){
+      void addSwitch(const std::string& entity_id, const std::string& name, const std::string& modes, int backgroundColor = -1){
         HaDeviceSwitch* switchDevice = new HaDeviceSwitch(entity_id, name, modes);
-        addDevice(switchDevice);
+        addDevice(switchDevice, backgroundColor);
       }
 
 
      /**
       * 
       */
-      void addFan(const std::string& entity_id, const std::string& name, const std::string& modes){
+      void addFan(const std::string& entity_id, const std::string& name, const std::string& modes, int backgroundColor = -1){
         HaDeviceFan* fan = new HaDeviceFan(entity_id, name, modes);
-        addDevice(fan);
+        addDevice(fan, backgroundColor);
       }
 
 
      /**
       * 
       */
-      void addMediaPlayer(const std::string& entity_id, const std::string& name, const std::string& modes){
+      void addMediaPlayer(const std::string& entity_id, const std::string& name, const std::string& modes, int backgroundColor = -1){
         HaDeviceMediaPlayer* mediaPlayer = new HaDeviceMediaPlayer(entity_id, name, modes);
-        addDevice(mediaPlayer);
+        addDevice(mediaPlayer, backgroundColor);
       }
 
 
      /**
       * 
       */
-      void addLock(const std::string& entity_id, const std::string& name, const std::string& modes){
+      void addLock(const std::string& entity_id, const std::string& name, const std::string& modes, int backgroundColor = -1){
         HaDeviceLock* lock = new HaDeviceLock(entity_id, name, modes);
-        addDevice(lock);
+        addDevice(lock, backgroundColor);
       }
 
 
      /**
       * 
       */
-      void addNumber(const std::string& entity_id, const std::string& name, const std::string& modes){
+      void addNumber(const std::string& entity_id, const std::string& name, const std::string& modes, int backgroundColor = -1){
         HaDeviceNumber* number = new HaDeviceNumber(entity_id, name, modes);
-        addDevice(number);
+        addDevice(number, backgroundColor);
       }
 
 
      /**
       * 
       */
-      void addTimer(const std::string& entity_id, const std::string& name, const std::string& modes){
+      void addTimer(const std::string& entity_id, const std::string& name, const std::string& modes, int backgroundColor = -1){
         HaDeviceTimer* timer = new HaDeviceTimer(entity_id, name, modes);
         timer->setTimeComponent(this->local_time);
-        addDevice(timer);
+        addDevice(timer, backgroundColor);
       }
 
 

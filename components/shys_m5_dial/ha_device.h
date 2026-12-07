@@ -33,6 +33,11 @@ namespace esphome
 
                 bool locked = false;
 
+                // Screen fill used by modes that call display.clear().
+                // YELLOW matches the display default, so devices without a
+                // configured colour look the same as before.
+                uint16_t backgroundColor = YELLOW;
+
                 std::vector<HaDeviceMode*> deviceModes = {};
 
                 void addMode(HaDeviceMode* newMode){
@@ -134,6 +139,14 @@ namespace esphome
 
                 void setLocked(bool isLocked){
                     this->locked = isLocked;
+                }
+
+                void setBackgroundColor(uint16_t color){
+                    this->backgroundColor = color;
+                }
+
+                uint16_t getBackgroundColor(){
+                    return this->backgroundColor;
                 }
                 
                 JsonObject getModeConfig(){

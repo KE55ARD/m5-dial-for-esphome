@@ -29,6 +29,7 @@ CONF_FONT_FACTOR                      = "font_factor"
 CONF_DISPLAY_ROTATE                   = "display_rotate"
 
 CONF_TIME_COMPONENT                   = "time_component"
+CONF_BACKGROUND_COLOR                 = "background_color"
 
 
 # ALLGEMEINE MODE PARAMETER
@@ -128,6 +129,44 @@ DEFAULT_CONF_DISPLAY_ROTATE            = 2
 SCREENSAVER = ["off", "clock"]
 
 
+def _rgb888_to_rgb565(red, green, blue):
+    return ((red & 0xF8) << 8) | ((green & 0xFC) << 3) | (blue >> 3)
+
+
+def background_color(value):
+    """Optional screen colour: "#RGB", "#RRGGBB", 0xRRGGBB, or [r, g, b]."""
+    if isinstance(value, int) and not isinstance(value, bool):
+        if value < 0 or value > 0xFFFFFF:
+            raise cv.Invalid(
+                "background_color integer must be a 24-bit RGB value such as 0x0000FF"
+            )
+        red = (value >> 16) & 0xFF
+        green = (value >> 8) & 0xFF
+        blue = value & 0xFF
+    elif isinstance(value, str):
+        text = value.strip()
+        if text.lower().startswith("0x"):
+            text = text[2:]
+        if text.startswith("#"):
+            text = text[1:]
+        if len(text) == 3:
+            text = "".join(ch * 2 for ch in text)
+        if len(text) != 6 or any(ch not in "0123456789abcdefABCDEF" for ch in text):
+            raise cv.Invalid(
+                'background_color must be "#RRGGBB", "#RGB", or [r, g, b] (0-255)'
+            )
+        red = int(text[0:2], 16)
+        green = int(text[2:4], 16)
+        blue = int(text[4:6], 16)
+    elif isinstance(value, (list, tuple)) and len(value) == 3:
+        red, green, blue = (cv.int_range(0, 255)(channel) for channel in value)
+    else:
+        raise cv.Invalid(
+            'background_color must be "#RRGGBB", "#RGB", or [r, g, b] (0-255)'
+        )
+    return _rgb888_to_rgb565(red, green, blue)
+
+
 # ------------------------------------------------------
 
 shys_m5_dial_ns = cg.esphome_ns.namespace('shys_m5_dial')
@@ -155,6 +194,7 @@ CONFIG_SCHEMA = cv.Schema({
         cv.Optional(CONF_DEVICE_LIGHTS, default=[]): cv.ensure_list(dict({
             cv.Required(CONF_DEVICE_ENTRY_ID): cv.string,
             cv.Required(CONF_DEVICE_ENTRY_NAME): cv.string,
+            cv.Optional(CONF_BACKGROUND_COLOR): background_color,
 
             cv.Optional(CONF_DEVICE_MODES, default=dict()): cv.All(dict({
                 cv.Optional(CONF_DEVICE_LIGHT_RGB_MODE, default=dict()): cv.All(dict({
@@ -183,6 +223,7 @@ CONFIG_SCHEMA = cv.Schema({
         cv.Optional(CONF_DEVICE_CLIMATES, default=[]): cv.ensure_list(dict({
             cv.Required(CONF_DEVICE_ENTRY_ID): cv.string,
             cv.Required(CONF_DEVICE_ENTRY_NAME): cv.string,
+            cv.Optional(CONF_BACKGROUND_COLOR): background_color,
 
             cv.Optional(CONF_DEVICE_MODES, default=dict()): cv.All(dict({
                 cv.Optional(CONF_DEVICE_CLIMATE_TEMP_MODE, default=dict()): cv.All(dict({
@@ -204,6 +245,7 @@ CONFIG_SCHEMA = cv.Schema({
         cv.Optional(CONF_DEVICE_COVER, default=[]): cv.ensure_list(dict({
             cv.Required(CONF_DEVICE_ENTRY_ID): cv.string,
             cv.Required(CONF_DEVICE_ENTRY_NAME): cv.string,
+            cv.Optional(CONF_BACKGROUND_COLOR): background_color,
 
             cv.Optional(CONF_DEVICE_MODES, default=dict()): cv.All(dict({
                 cv.Optional(CONF_DEVICE_COVER_POSITION_MODE, default=dict()): cv.All(dict({
@@ -215,13 +257,15 @@ CONFIG_SCHEMA = cv.Schema({
 
         cv.Optional(CONF_DEVICE_SWITCH, default=[]): cv.ensure_list(dict({
             cv.Required(CONF_DEVICE_ENTRY_ID): cv.string,
-            cv.Required(CONF_DEVICE_ENTRY_NAME): cv.string
+            cv.Required(CONF_DEVICE_ENTRY_NAME): cv.string,
+            cv.Optional(CONF_BACKGROUND_COLOR): background_color,
         })),
 
 
         cv.Optional(CONF_DEVICE_FAN, default=[]): cv.ensure_list(dict({
             cv.Required(CONF_DEVICE_ENTRY_ID): cv.string,
             cv.Required(CONF_DEVICE_ENTRY_NAME): cv.string,
+            cv.Optional(CONF_BACKGROUND_COLOR): background_color,
 
             cv.Optional(CONF_DEVICE_MODES, default=dict()): cv.All(dict({
                 cv.Optional(CONF_DEVICE_FAN_SPEED_MODE, default=dict()): cv.All(dict({
@@ -235,6 +279,7 @@ CONFIG_SCHEMA = cv.Schema({
         cv.Optional(CONF_DEVICE_MEDIA_PLAYER, default=[]): cv.ensure_list(dict({
             cv.Required(CONF_DEVICE_ENTRY_ID): cv.string,
             cv.Required(CONF_DEVICE_ENTRY_NAME): cv.string,
+            cv.Optional(CONF_BACKGROUND_COLOR): background_color,
 
             cv.Optional(CONF_DEVICE_MODES, default=dict()): cv.All(dict({
                 cv.Optional(CONF_DEVICE_MEDIA_PLAYER_PLAY_MODE , default=dict()): cv.All(dict({
@@ -256,6 +301,7 @@ CONFIG_SCHEMA = cv.Schema({
         cv.Optional(CONF_DEVICE_LOCK, default=[]): cv.ensure_list(dict({
             cv.Required(CONF_DEVICE_ENTRY_ID): cv.string,
             cv.Required(CONF_DEVICE_ENTRY_NAME): cv.string,
+            cv.Optional(CONF_BACKGROUND_COLOR): background_color,
 
             cv.Optional(CONF_DEVICE_MODES, default=dict()): cv.All(dict({
                 cv.Optional(CONF_DEVICE_LOCK_MODE, default=dict()): cv.All(dict({
@@ -269,6 +315,7 @@ CONFIG_SCHEMA = cv.Schema({
         cv.Optional(CONF_DEVICE_NUMBER, default=[]): cv.ensure_list(dict({
             cv.Required(CONF_DEVICE_ENTRY_ID): cv.string,
             cv.Required(CONF_DEVICE_ENTRY_NAME): cv.string,
+            cv.Optional(CONF_BACKGROUND_COLOR): background_color,
 
             cv.Optional(CONF_DEVICE_MODES, default=dict()): cv.All(dict({
                 cv.Optional(CONF_DEVICE_NUMBER_MODE, default=dict()): cv.All(dict({
@@ -282,6 +329,7 @@ CONFIG_SCHEMA = cv.Schema({
         cv.Optional(CONF_DEVICE_TIMER, default=[]): cv.ensure_list(dict({
             cv.Required(CONF_DEVICE_ENTRY_ID): cv.string,
             cv.Required(CONF_DEVICE_ENTRY_NAME): cv.string,
+            cv.Optional(CONF_BACKGROUND_COLOR): background_color,
 
             cv.Optional(CONF_DEVICE_MODES, default=dict()): cv.All(dict({
                 cv.Optional(CONF_DEVICE_TIMER_MODE, default=dict()): cv.All(dict({
@@ -364,80 +412,34 @@ async def to_code(config):
     if CONF_DEVICES in config:
         confDevices = config[CONF_DEVICES]
 
-        if CONF_DEVICE_LIGHTS in confDevices:
-            confLights = confDevices[CONF_DEVICE_LIGHTS]
-            for lightEntry in confLights:
-                cg.add(var.addLight(lightEntry[CONF_DEVICE_ENTRY_ID], 
-                                    lightEntry[CONF_DEVICE_ENTRY_NAME], 
-                                    json.dumps(lightEntry[CONF_DEVICE_MODES])
-                                   ))
-
-        if CONF_DEVICE_CLIMATES in confDevices:
-            confClimates = confDevices[CONF_DEVICE_CLIMATES]
-            for climateEntry in confClimates:
-                cg.add(var.addClimate(climateEntry[CONF_DEVICE_ENTRY_ID], 
-                                      climateEntry[CONF_DEVICE_ENTRY_NAME], 
-                                      json.dumps(climateEntry[CONF_DEVICE_MODES])
-                                     ))
-
-        if CONF_DEVICE_COVER in confDevices:
-            confCover = confDevices[CONF_DEVICE_COVER]
-            for coverEntry in confCover:
-                cg.add(var.addCover(coverEntry[CONF_DEVICE_ENTRY_ID], 
-                                      coverEntry[CONF_DEVICE_ENTRY_NAME], 
-                                      json.dumps(coverEntry[CONF_DEVICE_MODES])
-                                     ))
-
-
-        if CONF_DEVICE_SWITCH in confDevices:
-            confSwitch = confDevices[CONF_DEVICE_SWITCH]
-            for switchEntry in confSwitch:
-                cg.add(var.addSwitch(switchEntry[CONF_DEVICE_ENTRY_ID], 
-                                     switchEntry[CONF_DEVICE_ENTRY_NAME], 
-                                     "{}")
-                                    )
-
-
-        if CONF_DEVICE_FAN in confDevices:
-            confFan = confDevices[CONF_DEVICE_FAN]
-            for fanEntry in confFan:
-                cg.add(var.addFan(fanEntry[CONF_DEVICE_ENTRY_ID], 
-                                  fanEntry[CONF_DEVICE_ENTRY_NAME], 
-                                  json.dumps(fanEntry[CONF_DEVICE_MODES]))
-                                 )
-
-
-        if CONF_DEVICE_MEDIA_PLAYER in confDevices:
-            confMediaPlayer = confDevices[CONF_DEVICE_MEDIA_PLAYER]
-            for mediaPlayerEntry in confMediaPlayer:
-                cg.add(var.addMediaPlayer(mediaPlayerEntry[CONF_DEVICE_ENTRY_ID], 
-                                          mediaPlayerEntry[CONF_DEVICE_ENTRY_NAME], 
-                                          json.dumps(mediaPlayerEntry[CONF_DEVICE_MODES]))
-                                         )
-
-
-        if CONF_DEVICE_LOCK in confDevices:
-            confLock = confDevices[CONF_DEVICE_LOCK]
-            for lockEntry in confLock:
-                cg.add(var.addLock(lockEntry[CONF_DEVICE_ENTRY_ID], 
-                                   lockEntry[CONF_DEVICE_ENTRY_NAME], 
-                                   json.dumps(lockEntry[CONF_DEVICE_MODES]))
-                                  )
-
-
-        if CONF_DEVICE_NUMBER in confDevices:
-            confNumber = confDevices[CONF_DEVICE_NUMBER]
-            for numberEntry in confNumber:
-                cg.add(var.addNumber(numberEntry[CONF_DEVICE_ENTRY_ID], 
-                                     numberEntry[CONF_DEVICE_ENTRY_NAME], 
-                                     json.dumps(numberEntry[CONF_DEVICE_MODES]))
-                                    )
-
-
-        if CONF_DEVICE_TIMER in confDevices:
-            confTimer = confDevices[CONF_DEVICE_TIMER]
-            for timerEntry in confTimer:
-                cg.add(var.addTimer(timerEntry[CONF_DEVICE_ENTRY_ID], 
-                                     timerEntry[CONF_DEVICE_ENTRY_NAME], 
-                                     json.dumps(timerEntry[CONF_DEVICE_MODES]))
-                                    )
+        # Devices are registered in YAML key order, then list order inside a
+        # type. That is the boot screen and the rotary/swipe cycle. Configs
+        # that list the types in the historical order (lights, climates,
+        # covers, switches, fans, media_player, lock, number, timer) stay the
+        # same. Put a type earlier in the YAML to show it first.
+        device_adders = {
+            CONF_DEVICE_LIGHTS: var.addLight,
+            CONF_DEVICE_CLIMATES: var.addClimate,
+            CONF_DEVICE_COVER: var.addCover,
+            CONF_DEVICE_SWITCH: var.addSwitch,
+            CONF_DEVICE_FAN: var.addFan,
+            CONF_DEVICE_MEDIA_PLAYER: var.addMediaPlayer,
+            CONF_DEVICE_LOCK: var.addLock,
+            CONF_DEVICE_NUMBER: var.addNumber,
+            CONF_DEVICE_TIMER: var.addTimer,
+        }
+        for device_key, entries in confDevices.items():
+            adder = device_adders.get(device_key)
+            if adder is None or not entries:
+                continue
+            for entry in entries:
+                modes = "{}"
+                if CONF_DEVICE_MODES in entry:
+                    modes = json.dumps(entry[CONF_DEVICE_MODES])
+                color = entry.get(CONF_BACKGROUND_COLOR, -1)
+                cg.add(adder(
+                    entry[CONF_DEVICE_ENTRY_ID],
+                    entry[CONF_DEVICE_ENTRY_NAME],
+                    modes,
+                    color,
+                ))
