@@ -167,7 +167,7 @@ namespace esphome
                     refreshClock(display, hour, minute, second);
                 }
 
-                void setLocalTime(esphome::time::RealTimeClock* time_comp) {
+                void setLocalTime(esphome::time::RealTimeClock* time_comp) override {
                     this->localTime = time_comp;
                     this->loggedTimeUnavailable = false;
                 }

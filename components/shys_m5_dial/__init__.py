@@ -126,7 +126,7 @@ DEFAULT_CONF_DISPLAY_ROTATE            = 2
 
 
 
-SCREENSAVER = ["off", "clock"]
+SCREENSAVER = ["off", "clock", "digital_clock"]
 
 
 def _rgb888_to_rgb565(red, green, blue):
